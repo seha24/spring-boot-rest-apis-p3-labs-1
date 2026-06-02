@@ -1,7 +1,6 @@
 package com.seha.employees.controller;
 
 
-import com.seha.employees.dao.EmployeeDAO;
 import com.seha.employees.entity.Employee;
 import com.seha.employees.request.EmployeeRequest;
 import com.seha.employees.service.EmployeeService;
@@ -17,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
-@Tag(name = "Employee REST APIN endpoints", description = "operations related to employees")
+@Tag(name = "Employee REST APIs endpoints", description = "operations related to employees")
 public class EmployeeRestController {
 
     private EmployeeService employeeService;
@@ -67,7 +66,6 @@ public class EmployeeRestController {
     public void deleteEmployee(@PathVariable @Min(value = 1) long employeeId){
         employeeService.deleteById(employeeId);
     }
-
 
 
 }

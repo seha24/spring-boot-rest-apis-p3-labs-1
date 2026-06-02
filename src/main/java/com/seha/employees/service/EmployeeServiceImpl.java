@@ -1,6 +1,6 @@
 package com.seha.employees.service;
 
-import com.seha.employees.dao.EmployeeDAO;
+import com.seha.employees.dao.EmployeeRepository;
 import com.seha.employees.entity.Employee;
 import com.seha.employees.request.EmployeeRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,26 +8,35 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService{
 
-    private EmployeeDAO employeeDAO;
+    private EmployeeRepository employeeRepository;
 
     // --- constructor injection
     //@Autowired
-    public EmployeeServiceImpl(EmployeeDAO employeeDAO) {
-        this.employeeDAO = employeeDAO;
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
     }
 
     @Override
     public List<Employee> findAll() {
-        return employeeDAO.findAll();
+        return employeeRepository.findAll();
     }
 
     @Override
     public Employee findById(long id) {
-        return employeeDAO.findById(id);
+
+        Optional<Employee> employee = employeeRepository.findById(id);
+
+        if(employee.isPresent()){
+            return employee.get();
+        } else {
+            throw new RuntimeException("employee with id:" + id + " is not found!");
+        }
+
     }
 
     @Transactional
@@ -37,7 +46,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
         //merge:save or update employee [if id is 0 then it is a save, else it is an update]
         // id equals 0
-        return employeeDAO.save(employee);
+        return employeeRepository.save(employee);
     }
 
     @Transactional
@@ -48,13 +57,13 @@ public class EmployeeServiceImpl implements EmployeeService{
 
         //merge:save or update employee [if id is 0 then it is a save, else it is an update]
         // id different from 0
-        return employeeDAO.save(employee);
+        return employeeRepository.save(employee);
     }
 
     @Transactional
     @Override
     public void deleteById(long id) {
-        employeeDAO.deleteById(id);
+        employeeRepository.deleteById(id);
     }
 
     @Override
