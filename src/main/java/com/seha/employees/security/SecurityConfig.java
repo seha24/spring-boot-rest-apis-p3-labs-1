@@ -4,12 +4,14 @@ package com.seha.employees.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -53,13 +55,39 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE,"/api/employees/**").hasRole("ADMIN")
         );
 
+        //disable the basics rules of basic authentication which will allow swagger to handle it
+        httpSecurity.httpBasic(httpBasicCustomizer -> httpBasicCustomizer.disable());
+
         //use http basic authentication
         httpSecurity.httpBasic(Customizer.withDefaults());
 
         //it is not required for stateless rest APIs
         httpSecurity.csrf(csrf->csrf.disable());
 
+
+        httpSecurity.exceptionHandling(exceptionHandling ->
+                        exceptionHandling.authenticationEntryPoint(authenticationEntryPoint())
+        );
+
         return httpSecurity.build();
+    }
+
+
+    //create an authentication entrypoint, to send http status when user access is refused and to
+    //remove certain header like WWW-Authenticate header, which will prevent the browser to handle
+    //the authentication and show the pop-up message
+    @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+
+        return (
+                request,response,authenticationException)->
+        {
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+            response.setContentType("application/json");
+            response.setHeader("WWW-Authenticate","");
+            response.getWriter().write("{\"error\":\"unauthorized access!\"}");
+        };
+
     }
 
 }
