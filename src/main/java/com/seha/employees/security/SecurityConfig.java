@@ -20,12 +20,25 @@ import javax.sql.DataSource;
 @Configuration
 public class SecurityConfig {
 
-    //add support for JDBC [use of default tables the spring security is waiting for]
-    //injecting the DataSource autoconfigured by spring boot
+
+    //add support for JDBC [use of custom tables the spring security is waiting for]
+    //injecting the DataSource, autoconfigured by spring boot
     @Bean
     public UserDetailsManager userDetailsManager(DataSource dataSource) {
-        return new JdbcUserDetailsManager(dataSource);
+
+        JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
+
+        //query used by spring security framework to retrieve a user by username
+        //"select username,password,'true' as enabled from users where username = ?"
+        jdbcUserDetailsManager.setUsersByUsernameQuery("select user_id,password,active from system_users where user_id = ?");
+
+        //query used by spring security framework to retrieve roles/authorities by username
+        //"select username,authority from authorities where username = ?"
+        jdbcUserDetailsManager.setAuthoritiesByUsernameQuery("select user_id,role from roles where user_id = ?");
+
+        return jdbcUserDetailsManager;
     }
+
 
 
 
@@ -86,10 +99,18 @@ public class SecurityConfig {
 
     }
 
-}
-
 
 /*
+    //add support for JDBC [use of default tables the spring security is waiting for]
+    //injecting the DataSource, autoconfigured by spring boot
+    @Bean
+    public UserDetailsManager userDetailsManager(DataSource dataSource) {
+        return new JdbcUserDetailsManager(dataSource);
+    }
+*/
+
+
+    /*
     @Bean
     public InMemoryUserDetailsManager userDetailsManager(){
 
@@ -114,4 +135,9 @@ public class SecurityConfig {
         return new InMemoryUserDetailsManager(john,mary,susan);
     }
 */
+
+}
+
+
+
 
